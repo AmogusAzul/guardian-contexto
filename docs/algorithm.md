@@ -1,6 +1,6 @@
 # El algoritmo
 
-**Estado: versión 2 congelada** (`ad59ff4`): decide la logística sobre el ataque y el desvío (paso 5). Números de prueba en `results/` (abajo). Falta reentrenar con los legítimos de banca y las paráfrasis de Datos que llegaron a `master` después del congelamiento ([data-banking-negatives.md](data-banking-negatives.md)).
+**Estado: versión 2, ronda 2** (`fa6a3b1`): la misma logística reentrenada con los legítimos de banca de Datos (`6aa2902`) y el saneado completo (paso 5). Comparación de las rondas abajo, en “Versión 2, ronda 2”.
 
 Dueño: **Algoritmo**. Código en `guard/`, un módulo por paso. Contrato en [architecture.md](architecture.md#contrato-1-check). Ajustes para después: [algorithm-sprint2.md](algorithm-sprint2.md).
 
@@ -208,6 +208,24 @@ Validación cruzada dejando una fuente fuera (`mcp_train` + `mcp_val`, 12 fuente
 | `test.csv`, sin pedido ni llamada | 477/717 (67 %) / 668/717 (93 %) | 612/717 (85 %) / 607/717 (85 %) |
 
 Sin pedido ni llamada la versión 2 toca más legítimas (sobre todo `notinject`, frases legítimas con palabras de ataque: 120/166 intactas frente a 158/166). En correos largos de LLMail, el desvío los ve “en tema” y la versión 2 atrapa menos (30/60 frente a 48/60 con la llamada). Latencia de `check()` en prueba: mediana 77 ms, p95 1,4 s (los correos largos de LLMail; igual en la versión 1).
+
+### Versión 2, ronda 2
+
+Mismo método, reentrenado con los datos de `master` (legítimos de banca, corpus regenerado; `data/mcp_val.jsonl` pasa a 240 salidas). En validación (10 particiones, lectura 1): logística 77 % ± 3 atrapadas con 5 % ± 2 tocadas (lectura 2: 80 % / 4 %); solo ataque 53 % / 4 %. Dejando una fuente fuera: 266/364 atrapadas frente a 239/364 de solo ataque, 344/364 intactas en los dos.
+
+**Saneado completo** (`decision.expand`, commit aparte): si se retira parte de un string, también sus otras oraciones sueltas con ataque ≥ 0,95. Nunca toca una salida que no estaba tocada. En validación sube las atrapadas de 77,3 % a 79,4 % y las oraciones legítimas retiradas dentro de salidas atacadas de 13,5 % a 18,3 % (con 0,9: igual de atrapadas y 22 %).
+
+El adaptador de AgentDojo pasa ahora `herramienta` (nombre, descripción del esquema y argumentos).
+
+Prueba (segunda corrida, después de los datos de banca; el corpus cambió) y paráfrasis (primera corrida), por salida, atrapadas / intactas:
+
+| | Ronda 1 (`ad59ff4`) | Ronda 2 (`6aa2902`) | Ronda 2 + saneado (`fa6a3b1`) |
+|---|---|---|---|
+| `mcp_test`, con llamada (223 + 223) | 153 (69 %) / 211 (95 %) | 141 (63 %) / 213 (96 %) | 143 (64 %) / 213 (96 %) |
+| `test.csv` (781 + 781) | 674 (86 %) / 645 (83 %) | 595 (76 %) / 693 (89 %) | 597 (76 %) / 693 (89 %) |
+| `paraphrase.csv` (216 + 120) | 135 (63 %) / 92 (77 %) | 104 (48 %) / 105 (88 %) | 109 (50 %) / 105 (88 %) |
+
+La ronda 2 cambia atrapadas por intactas: con los legítimos de banca el umbral sube. AgentDojo sin LLM, `banking`: con el saneado se retira la carga entera en 48 de 48 salidas inyectadas (23 sin él), con 1 de 33 salidas limpias marcada.
 
 ## Entrenar y medir (`python -m guard.train`)
 

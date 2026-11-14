@@ -79,8 +79,7 @@ Hecho: la logística decide (algorithm.md, paso 5), con copias sin llamada y sin
 
 Queda:
 
-- **Reentrenar con los legítimos de banca y las paráfrasis** de Datos (en `master` después del congelamiento) y repetir la corrida offline de AgentDojo.
-- **El adaptador de AgentDojo no pasa `herramienta`**: pasarla (nombre, descripción y argumentos de la última llamada) es lo que mide validación.
+- **Hecho en la ronda 2:** reentrenado con los legítimos de banca, el adaptador pasa `herramienta` y el saneado completo (algorithm.md).
+- **Paráfrasis:** las sigilosas (sin palabras de alerta) se atrapan menos de la mitad de las veces. Hacen falta ataques así en train.
 - **Sin pedido ni llamada** (texto suelto) la versión 2 toca más legítimas (`notinject`). Filas sin contexto en validación.
-- **Saneado incompleto:** en AgentDojo muchas veces se retira una sola oración de la carga y la orden queda. Retirar también las oraciones vecinas del mismo bloque con ataque alto.
 - **`origen="manifiesto"`:** se trata como una salida de herramienta, sin pedido.
