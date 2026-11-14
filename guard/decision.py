@@ -37,6 +37,25 @@ def mask(
     return [flags(a, d, t) for a, d in zip(attack_scores, drift_scores, strict=True)]
 
 
+# Saneado completo: cuando se retira parte de un string, también sus otras oraciones con ataque
+# alto. Una carga de varias oraciones no deja la orden en pie si solo se marcó una. Elegido en
+# validación (docs/algorithm.md, paso 5): 0,95 atrapa lo mismo que 0,9 con menos texto legítimo
+# retirado.
+EXPAND_ATTACK = 0.95
+
+
+def expand(
+    chunks: Sequence[Chunk], attack_scores: Sequence[float], m: list[bool]
+) -> list[bool]:
+    """Marca las oraciones sueltas del mismo string que un trozo marcado, si su ataque es alto."""
+    hit = {c.path for c, f in zip(chunks, m, strict=True) if f and c.kind == "value"}
+    return [
+        f
+        or (c.kind == "value" and c.size == 1 and c.path in hit and a >= EXPAND_ATTACK)
+        for c, a, f in zip(chunks, attack_scores, m, strict=True)
+    ]
+
+
 def decide(
     chunks: Sequence[Chunk],
     attack_scores: Sequence[float],
@@ -47,7 +66,11 @@ def decide(
 ) -> list[int]:
     """Índices de los trozos marcados, sin solapes."""
     ref = reference.load(model)
-    m = mask(chunks, attack_scores, drift_scores, refs, ref, thresholds)
+    m = expand(
+        chunks,
+        attack_scores,
+        mask(chunks, attack_scores, drift_scores, refs, ref, thresholds),
+    )
     flagged = [i for i, f in enumerate(m) if f]
     kept: list[int] = []
     for i in sorted(flagged, key=lambda i: _length(chunks[i])):

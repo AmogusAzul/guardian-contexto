@@ -308,7 +308,8 @@ def stack_method(
     tau = best_single(tune or scored, risk, new_outputs=tune is None)
 
     def flag(s: Scored) -> list[bool]:
-        return list(risk(s) >= tau)
+        # como en check(): también las oraciones vecinas con ataque alto (decision.expand)
+        return decision.expand(s.case.chunks, s.attack, [bool(r >= tau) for r in risk(s)])
 
     return flag, {"tau_stack": tau, "weights": w}
 
