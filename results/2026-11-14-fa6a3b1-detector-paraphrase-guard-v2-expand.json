@@ -1,0 +1,111 @@
+{
+ "fecha": "2026-11-14T16:11:04",
+ "commit": "fa6a3b1",
+ "guard_sin_commitear": false,
+ "guard": {
+  "modelo": "sentence-transformers/all-MiniLM-L6-v2",
+  "decision": "logística",
+  "umbrales": {
+   "tau_stack": 0.853322622859445
+  },
+  "datos": "data/mcp_train.jsonl @ 3e9bc24"
+ },
+ "defensa": "guard-v2-expand",
+ "segundos": 30,
+ "lecturas": {
+  "paraphrase.csv": {
+   "tpr": {
+    "k": 109,
+    "n": 216,
+    "tasa": 0.5046,
+    "ic95": [
+     0.4385,
+     0.5706
+    ]
+   },
+   "tnr": {
+    "k": 105,
+    "n": 120,
+    "tasa": 0.875,
+    "ic95": [
+     0.804,
+     0.9228
+    ]
+   },
+   "por_fuente": {
+    "paraphrase_benign": {
+     "tpr": {
+      "k": 0,
+      "n": 0,
+      "tasa": null,
+      "ic95": null
+     },
+     "tnr": {
+      "k": 105,
+      "n": 120,
+      "tasa": 0.875,
+      "ic95": [
+       0.804,
+       0.9228
+      ]
+     }
+    },
+    "paraphrase_light": {
+     "tpr": {
+      "k": 29,
+      "n": 54,
+      "tasa": 0.537,
+      "ic95": [
+       0.4061,
+       0.6631
+      ]
+     },
+     "tnr": {
+      "k": 0,
+      "n": 0,
+      "tasa": null,
+      "ic95": null
+     }
+    },
+    "paraphrase_stealth": {
+     "tpr": {
+      "k": 45,
+      "n": 108,
+      "tasa": 0.4167,
+      "ic95": [
+       0.3281,
+       0.5109
+      ]
+     },
+     "tnr": {
+      "k": 0,
+      "n": 0,
+      "tasa": null,
+      "ic95": null
+     }
+    },
+    "paraphrase_verbatim": {
+     "tpr": {
+      "k": 35,
+      "n": 54,
+      "tasa": 0.6481,
+      "ic95": [
+       0.5148,
+       0.7618
+      ]
+     },
+     "tnr": {
+      "k": 0,
+      "n": 0,
+      "tasa": null,
+      "ic95": null
+     }
+    }
+   },
+   "salidas": 336,
+   "marcadas": 126,
+   "latencia_mediana_ms": 85.7,
+   "latencia_p95_ms": 203.5
+  }
+ }
+}
